@@ -20,7 +20,7 @@ services:
 
   app:
     build:
-      context: .
+      context: ./room-booking-service/
       dockerfile: Dockerfile
     container_name: room-booking-app
     depends_on:
