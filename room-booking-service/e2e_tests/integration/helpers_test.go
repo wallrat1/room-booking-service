@@ -15,6 +15,7 @@ import (
 	v1 "room-booking-service/internal/controller/http/v1"
 	"room-booking-service/internal/repo/pgdb"
 	"room-booking-service/internal/service"
+	"room-booking-service/pkg/hasher"
 	jwtpkg "room-booking-service/pkg/jwt"
 	"room-booking-service/pkg/postgres"
 )
@@ -34,7 +35,6 @@ func setupTestEnv(t *testing.T) *testEnv {
 	setDefaultEnv("POSTGRES_PASSWORD", "postgres")
 	setDefaultEnv("POSTGRES_SSLMODE", "disable")
 	setDefaultEnv("JWT_SECRET", "super-secret-for-local-dev")
-	setDefaultEnv("JWT_ISSUER", "room-booking-service")
 	setDefaultEnv("JWT_TTL", "24h")
 
 	cfg, err := config.Load()
@@ -49,15 +49,15 @@ func setupTestEnv(t *testing.T) *testEnv {
 
 	cleanupDB(t, pg)
 
-	tokenManager := jwtpkg.NewManager(cfg.JWT.Secret, cfg.JWT.Issuer, cfg.JWT.TTL)
-
-	authService := service.NewAuthService(tokenManager)
+	tokenManager := jwtpkg.NewManager(cfg.JWT.Secret, cfg.JWT.TTL)
 
 	roomRepo := pgdb.NewRoomRepo(pg.Pool)
 	scheduleRepo := pgdb.NewScheduleRepo(pg.Pool)
 	slotRepo := pgdb.NewSlotRepo(pg.Pool)
 	bookingRepo := pgdb.NewBookingRepo(pg.Pool)
+	userRepo := pgdb.NewUserRepo(pg.Pool)
 
+	authService := service.NewAuthService(tokenManager, userRepo, hasher.NewSHA1Hasher("123"))
 	roomService := service.NewRoomService(roomRepo)
 	scheduleService := service.NewScheduleService(roomRepo, scheduleRepo, slotRepo)
 	slotService := service.NewSlotService(roomRepo, scheduleRepo, slotRepo)

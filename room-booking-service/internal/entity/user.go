@@ -12,6 +12,7 @@ const (
 type User struct {
 	ID        string
 	Email     string
+	Hpassword string
 	Role      UserRole
 	CreatedAt *time.Time
 }

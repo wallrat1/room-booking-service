@@ -12,6 +12,7 @@ import (
 	v1 "room-booking-service/internal/controller/http/v1"
 	"room-booking-service/internal/repo/pgdb"
 	"room-booking-service/internal/service"
+	"room-booking-service/pkg/hasher"
 	"room-booking-service/pkg/httpserver"
 	jwtpkg "room-booking-service/pkg/jwt"
 	"room-booking-service/pkg/postgres"
@@ -29,15 +30,15 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 		return nil, fmt.Errorf("init postgres: %w", err)
 	}
 
-	tokenManager := jwtpkg.NewManager(cfg.JWT.Secret, cfg.JWT.Issuer, cfg.JWT.TTL)
-
-	authService := service.NewAuthService(tokenManager)
+	tokenManager := jwtpkg.NewManager(cfg.JWT.Secret, cfg.JWT.TTL)
 
 	roomRepo := pgdb.NewRoomRepo(pg.Pool)
 	scheduleRepo := pgdb.NewScheduleRepo(pg.Pool)
 	slotRepo := pgdb.NewSlotRepo(pg.Pool)
 	bookingRepo := pgdb.NewBookingRepo(pg.Pool)
+	authRepo := pgdb.NewUserRepo(pg.Pool)
 
+	authService := service.NewAuthService(tokenManager, authRepo, hasher.NewSHA1Hasher(cfg.Hasher.Salt))
 	roomService := service.NewRoomService(roomRepo)
 	scheduleService := service.NewScheduleService(roomRepo, scheduleRepo, slotRepo)
 	slotService := service.NewSlotService(roomRepo, scheduleRepo, slotRepo)

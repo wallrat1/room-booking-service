@@ -12,6 +12,7 @@ type Config struct {
 	HTTP     HTTPConfig
 	Postgres PostgresConfig
 	JWT      JWTConfig
+	Hasher   HasherConfig
 }
 
 type AppConfig struct {
@@ -37,8 +38,10 @@ type PostgresConfig struct {
 
 type JWTConfig struct {
 	Secret string
-	Issuer string
 	TTL    time.Duration
+}
+type HasherConfig struct {
+	Salt string
 }
 
 func Load() (Config, error) {
@@ -88,8 +91,10 @@ func Load() (Config, error) {
 		},
 		JWT: JWTConfig{
 			Secret: getEnv("JWT_SECRET", "super-secret-for-local-dev"),
-			Issuer: getEnv("JWT_ISSUER", "room-booking-service"),
 			TTL:    jwtTTL,
+		},
+		Hasher: HasherConfig{
+			Salt: getEnv("SALT", "123"),
 		},
 	}
 

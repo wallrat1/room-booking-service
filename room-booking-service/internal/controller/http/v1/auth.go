@@ -15,6 +15,15 @@ type AuthHandler struct {
 type dummyLoginRequest struct {
 	Role string `json:"role"`
 }
+type LoginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+type RegisterRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	Role     string `json:"role"`
+}
 
 type tokenResponse struct {
 	Token string `json:"token"`
@@ -45,4 +54,47 @@ func (h *AuthHandler) DummyLogin(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, tokenResponse{
 		Token: token,
 	})
+}
+
+func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
+	var req LoginRequest
+	decoder := json.NewDecoder(r.Body)
+	if err := decoder.Decode(&req); err != nil {
+		writeAPIError(w, http.StatusBadRequest, "INVALID_REQUEST", "invalid request")
+		return
+	}
+	token, err := h.authService.Login(r.Context(), service.LoginInput{
+		Email:   req.Email,
+		Passwod: req.Password,
+	})
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, tokenResponse{
+		Token: token,
+	})
+
+}
+
+func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
+	var req RegisterRequest
+	decoder := json.NewDecoder(r.Body)
+	if err := decoder.Decode(&req); err != nil {
+		writeAPIError(w, http.StatusBadRequest, "INVALID_REQUEST", "invalid request")
+		return
+	}
+	token, err := h.authService.Register(r.Context(), service.RegisterInput{
+		Email:   req.Email,
+		Passwod: req.Password,
+		Role:    req.Role,
+	})
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, tokenResponse{
+		Token: token,
+	})
+
 }

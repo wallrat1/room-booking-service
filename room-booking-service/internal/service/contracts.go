@@ -9,6 +9,8 @@ import (
 
 type AuthService interface {
 	DummyLogin(ctx context.Context, role string) (string, error)
+	Login(ctx context.Context, input LoginInput) (string, error)
+	Register(ctx context.Context, input RegisterInput) (string, error)
 }
 
 type CreateRoomInput struct {
@@ -38,7 +40,15 @@ type ScheduleService interface {
 type SlotService interface {
 	ListAvailableSlots(ctx context.Context, roomID string, date time.Time) ([]entity.Slot, error)
 }
-
+type LoginInput struct {
+	Email   string
+	Passwod string
+}
+type RegisterInput struct {
+	Email   string
+	Passwod string
+	Role    string
+}
 type CreateBookingInput struct {
 	SlotID               string
 	ActorUserID          string

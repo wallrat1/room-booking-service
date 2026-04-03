@@ -15,14 +15,12 @@ type Claims struct {
 
 type Manager struct {
 	secret []byte
-	issuer string
 	ttl    time.Duration
 }
 
-func NewManager(secret string, issuer string, ttl time.Duration) *Manager {
+func NewManager(secret string, ttl time.Duration) *Manager {
 	return &Manager{
 		secret: []byte(secret),
-		issuer: issuer,
 		ttl:    ttl,
 	}
 }
@@ -34,7 +32,6 @@ func (m *Manager) Sign(userID string, role string) (string, error) {
 		UserID: userID,
 		Role:   role,
 		RegisteredClaims: gjwt.RegisteredClaims{
-			Issuer:    m.issuer,
 			IssuedAt:  gjwt.NewNumericDate(now),
 			NotBefore: gjwt.NewNumericDate(now),
 			ExpiresAt: gjwt.NewNumericDate(now.Add(m.ttl)),

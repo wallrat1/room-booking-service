@@ -50,7 +50,11 @@ func writeServiceError(w http.ResponseWriter, err error) {
 		writeAPIError(w, http.StatusConflict, "SLOT_ALREADY_BOOKED", "slot is already booked")
 	case errors.Is(err, service.ErrScheduleExists):
 		writeAPIError(w, http.StatusConflict, "SCHEDULE_EXISTS", "schedule for this room already exists and cannot be changed")
+	case errors.Is(err, service.ErrEmailExists):
+		writeAPIError(w, http.StatusConflict, "CONFLIT", "this email already exist")
+	case errors.Is(err, service.ErrInvalidCredentials):
+		writeAPIError(w, http.StatusUnauthorized, "Unauthorized", err.Error())
 	default:
-		writeAPIError(w, http.StatusInternalServerError, "INTERNAL_ERROR", err.Error())
+		writeAPIError(w, http.StatusUnauthorized, "INTERNAL_ERROR", "internal server error")
 	}
 }

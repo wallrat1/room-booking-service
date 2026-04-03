@@ -24,6 +24,8 @@ func NewRouter(handlers Handlers, middlewares Middlewares) http.Handler {
 
 	r.Get("/_info", handlers.Info.GetInfo)
 	r.Post("/dummyLogin", handlers.Auth.DummyLogin)
+	r.Post("/login", handlers.Auth.Login)
+	r.Post("/register", handlers.Auth.Register)
 
 	r.Group(func(r chi.Router) {
 		r.Use(middlewares.Auth.RequireAuth)
