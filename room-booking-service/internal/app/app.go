@@ -10,7 +10,10 @@ import (
 
 	"room-booking-service/config"
 	v1 "room-booking-service/internal/controller/http/v1"
+	"room-booking-service/internal/repo/pgdb"
+	"room-booking-service/internal/service"
 	"room-booking-service/pkg/httpserver"
+	jwtpkg "room-booking-service/pkg/jwt"
 	"room-booking-service/pkg/postgres"
 )
 
@@ -26,11 +29,41 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 		return nil, fmt.Errorf("init postgres: %w", err)
 	}
 
-	infoHandler := v1.NewInfoHandler()
+	tokenManager := jwtpkg.NewManager(cfg.JWT.Secret, cfg.JWT.Issuer, cfg.JWT.TTL)
 
-	router := v1.NewRouter(v1.Handlers{
-		Info: infoHandler,
-	})
+	authService := service.NewAuthService(tokenManager)
+
+	roomRepo := pgdb.NewRoomRepo(pg.Pool)
+	scheduleRepo := pgdb.NewScheduleRepo(pg.Pool)
+	slotRepo := pgdb.NewSlotRepo(pg.Pool)
+	bookingRepo := pgdb.NewBookingRepo(pg.Pool)
+
+	roomService := service.NewRoomService(roomRepo)
+	scheduleService := service.NewScheduleService(roomRepo, scheduleRepo, slotRepo)
+	slotService := service.NewSlotService(roomRepo, scheduleRepo, slotRepo)
+	bookingService := service.NewBookingService(bookingRepo, slotRepo)
+
+	infoHandler := v1.NewInfoHandler()
+	authHandler := v1.NewAuthHandler(authService)
+	roomHandler := v1.NewRoomHandler(roomService)
+	scheduleHandler := v1.NewScheduleHandler(scheduleService)
+	slotHandler := v1.NewSlotHandler(slotService)
+	bookingHandler := v1.NewBookingHandler(bookingService)
+	authMiddleware := v1.NewAuthMiddleware(tokenManager)
+
+	router := v1.NewRouter(
+		v1.Handlers{
+			Info:     infoHandler,
+			Auth:     authHandler,
+			Room:     roomHandler,
+			Schedule: scheduleHandler,
+			Slot:     slotHandler,
+			Booking:  bookingHandler,
+		},
+		v1.Middlewares{
+			Auth: authMiddleware,
+		},
+	)
 
 	httpSrv := httpserver.New(router, httpserver.Config{
 		Port:         cfg.HTTP.Port,

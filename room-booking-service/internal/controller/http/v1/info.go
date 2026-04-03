@@ -1,7 +1,6 @@
 package v1
 
 import (
-	"encoding/json"
 	"net/http"
 )
 
@@ -16,10 +15,7 @@ func NewInfoHandler() *InfoHandler {
 }
 
 func (h *InfoHandler) GetInfo(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-
-	_ = json.NewEncoder(w).Encode(infoResponse{
+	writeJSON(w, http.StatusOK, infoResponse{
 		Status: "ok",
 	})
 }

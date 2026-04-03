@@ -11,6 +11,7 @@ type Config struct {
 	App      AppConfig
 	HTTP     HTTPConfig
 	Postgres PostgresConfig
+	JWT      JWTConfig
 }
 
 type AppConfig struct {
@@ -34,6 +35,12 @@ type PostgresConfig struct {
 	SSLMode  string
 }
 
+type JWTConfig struct {
+	Secret string
+	Issuer string
+	TTL    time.Duration
+}
+
 func Load() (Config, error) {
 	pgPort, err := getEnvInt("POSTGRES_PORT", 5432)
 	if err != nil {
@@ -55,6 +62,11 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("parse HTTP_SHUTDOWN_TIMEOUT: %w", err)
 	}
 
+	jwtTTL, err := getEnvDuration("JWT_TTL", 24*time.Hour)
+	if err != nil {
+		return Config{}, fmt.Errorf("parse JWT_TTL: %w", err)
+	}
+
 	cfg := Config{
 		App: AppConfig{
 			Name: getEnv("APP_NAME", "room-booking-service"),
@@ -73,6 +85,11 @@ func Load() (Config, error) {
 			User:     getEnv("POSTGRES_USER", "postgres"),
 			Password: getEnv("POSTGRES_PASSWORD", "postgres"),
 			SSLMode:  getEnv("POSTGRES_SSLMODE", "disable"),
+		},
+		JWT: JWTConfig{
+			Secret: getEnv("JWT_SECRET", "super-secret-for-local-dev"),
+			Issuer: getEnv("JWT_ISSUER", "room-booking-service"),
+			TTL:    jwtTTL,
 		},
 	}
 
