@@ -15,6 +15,7 @@ import (
 	"room-booking-service/pkg/hasher"
 	"room-booking-service/pkg/httpserver"
 	jwtpkg "room-booking-service/pkg/jwt"
+	"room-booking-service/pkg/mirotalk"
 	"room-booking-service/pkg/postgres"
 )
 
@@ -42,7 +43,7 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 	roomService := service.NewRoomService(roomRepo)
 	scheduleService := service.NewScheduleService(roomRepo, scheduleRepo, slotRepo)
 	slotService := service.NewSlotService(roomRepo, scheduleRepo, slotRepo)
-	bookingService := service.NewBookingService(bookingRepo, slotRepo)
+	bookingService := service.NewBookingService(bookingRepo, slotRepo, mirotalk.NewClient())
 
 	infoHandler := v1.NewInfoHandler()
 	authHandler := v1.NewAuthHandler(authService)

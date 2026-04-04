@@ -17,6 +17,7 @@ import (
 	"room-booking-service/internal/service"
 	"room-booking-service/pkg/hasher"
 	jwtpkg "room-booking-service/pkg/jwt"
+	"room-booking-service/pkg/mirotalk"
 	"room-booking-service/pkg/postgres"
 )
 
@@ -61,7 +62,7 @@ func setupTestEnv(t *testing.T) *testEnv {
 	roomService := service.NewRoomService(roomRepo)
 	scheduleService := service.NewScheduleService(roomRepo, scheduleRepo, slotRepo)
 	slotService := service.NewSlotService(roomRepo, scheduleRepo, slotRepo)
-	bookingService := service.NewBookingService(bookingRepo, slotRepo)
+	bookingService := service.NewBookingService(bookingRepo, slotRepo, mirotalk.NewClient())
 
 	router := v1.NewRouter(
 		v1.Handlers{

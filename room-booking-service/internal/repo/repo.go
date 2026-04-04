@@ -34,6 +34,7 @@ type SlotRepo interface {
 
 type BookingRepo interface {
 	Create(ctx context.Context, booking entity.Booking) (entity.Booking, error)
+	UpdateLink(ctx context.Context, id string, link string) error
 	GetByID(ctx context.Context, id string) (entity.Booking, error)
 	ListAll(ctx context.Context, page int, pageSize int) ([]entity.Booking, int, error)
 	ListMyFuture(ctx context.Context, userID string, now time.Time) ([]entity.Booking, error)

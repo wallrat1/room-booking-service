@@ -192,3 +192,14 @@ func (r *BookingRepo) Cancel(ctx context.Context, bookingID string, cancelledAt 
 
 	return booking, nil
 }
+
+func (r *BookingRepo) UpdateLink(ctx context.Context, id string, link string) error {
+	const query = `
+		update bookings
+		set conference_link = $2
+		where id=$1
+	`
+	_, err := r.pool.Exec(ctx, query, id, link)
+	return err
+
+}

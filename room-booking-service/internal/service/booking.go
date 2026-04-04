@@ -9,20 +9,24 @@ import (
 
 	"room-booking-service/internal/entity"
 	"room-booking-service/internal/repo"
+	"room-booking-service/pkg/mirotalk"
 )
 
 type bookingService struct {
 	bookingRepo repo.BookingRepo
 	slotRepo    repo.SlotRepo
+	mtClient    *mirotalk.Client
 }
 
 func NewBookingService(
 	bookingRepo repo.BookingRepo,
 	slotRepo repo.SlotRepo,
+	mtClient *mirotalk.Client,
 ) BookingService {
 	return &bookingService{
 		bookingRepo: bookingRepo,
 		slotRepo:    slotRepo,
+		mtClient:    mtClient,
 	}
 }
 
@@ -47,12 +51,19 @@ func (s *bookingService) CreateBooking(ctx context.Context, input CreateBookingI
 	if slot.StartAt.Before(now) {
 		return entity.Booking{}, ErrInvalidRequest
 	}
-
+	link := "none"
+	if input.CreateConferenceLink == true {
+		link, err = s.mtClient.CreateMeeting()
+		if err != nil {
+			link = "pending"
+		}
+	}
 	booking := entity.Booking{
-		ID:     uuid.NewString(),
-		SlotID: slot.ID,
-		UserID: input.ActorUserID,
-		Status: entity.BookingStatusActive,
+		ID:             uuid.NewString(),
+		SlotID:         slot.ID,
+		UserID:         input.ActorUserID,
+		Status:         entity.BookingStatusActive,
+		ConferenceLink: &link,
 	}
 
 	booking, err = s.bookingRepo.Create(ctx, booking)
@@ -61,6 +72,19 @@ func (s *bookingService) CreateBooking(ctx context.Context, input CreateBookingI
 			return entity.Booking{}, ErrSlotAlreadyTaken
 		}
 		return entity.Booking{}, err
+	}
+
+	if link == "pending" {
+		go func() {
+			for i := 0; i < 3; i++ {
+				link, err := s.mtClient.CreateMeeting()
+				if err == nil {
+					s.bookingRepo.UpdateLink(ctx, booking.ID, link)
+					break
+				}
+				time.Sleep(time.Second * time.Duration(1<<i))
+			}
+		}()
 	}
 
 	return booking, nil
