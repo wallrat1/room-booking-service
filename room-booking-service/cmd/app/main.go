@@ -1,10 +1,21 @@
+// @title Room Booking Service
+// @version 1.0
+// @description Сервис бронирования переговорок
+// @BasePath /
+// @schemes http
+// @host localhost:8080
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Введите токен в формате: Bearer <token>
 package main
 
 import (
 	"context"
 	"log"
-
 	"room-booking-service/config"
+	_ "room-booking-service/docs"
 	"room-booking-service/internal/app"
 )
 

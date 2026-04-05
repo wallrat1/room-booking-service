@@ -41,6 +41,16 @@ func NewRoomHandler(roomService service.RoomService) *RoomHandler {
 	}
 }
 
+// ListRooms godoc
+// @Summary Список переговорок
+// @Description Возвращает список всех переговорок
+// @Tags Rooms
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} roomsEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /rooms/list [get]
 func (h *RoomHandler) ListRooms(w http.ResponseWriter, r *http.Request) {
 
 	rooms, err := h.roomService.ListRooms(r.Context())
@@ -59,6 +69,20 @@ func (h *RoomHandler) ListRooms(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// CreateRoom godoc
+// @Summary Создать переговорку
+// @Description Создание переговорки доступно только роли admin
+// @Tags Rooms
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body createRoomRequest true "Данные переговорки"
+// @Success 201 {object} roomEnvelope
+// @Failure 400 {object} apiErrorEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 403 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /rooms/create [post]
 func (h *RoomHandler) CreateRoom(w http.ResponseWriter, r *http.Request) {
 	claims, ok := getAuthClaims(r.Context())
 	if !ok {

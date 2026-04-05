@@ -31,6 +31,20 @@ func NewSlotHandler(slotService service.SlotService) *SlotHandler {
 	}
 }
 
+// ListAvailableSlots godoc
+// @Summary Список свободных слотов по переговорке и дате
+// @Description Возвращает доступные для бронирования слоты на указанную дату
+// @Tags Slots
+// @Produce json
+// @Security BearerAuth
+// @Param roomId path string true "ID переговорки"
+// @Param date query string true "Дата в формате YYYY-MM-DD"
+// @Success 200 {object} slotsEnvelope
+// @Failure 400 {object} apiErrorEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 404 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /rooms/{roomId}/slots/list [get]
 func (h *SlotHandler) ListAvailableSlots(w http.ResponseWriter, r *http.Request) {
 	_, ok := getAuthClaims(r.Context())
 	if !ok {

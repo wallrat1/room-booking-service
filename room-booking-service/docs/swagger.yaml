@@ -1,0 +1,588 @@
+basePath: /
+definitions:
+  v1.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  v1.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      role:
+        type: string
+    type: object
+  v1.RegisterResponse:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      role:
+        type: string
+    type: object
+  v1.apiErrorBody:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  v1.apiErrorEnvelope:
+    properties:
+      error:
+        $ref: '#/definitions/v1.apiErrorBody'
+    type: object
+  v1.bookingEnvelope:
+    properties:
+      booking:
+        $ref: '#/definitions/v1.bookingResponse'
+    type: object
+  v1.bookingResponse:
+    properties:
+      conferenceLink:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      slotId:
+        type: string
+      status:
+        type: string
+      userId:
+        type: string
+    type: object
+  v1.bookingsEnvelope:
+    properties:
+      bookings:
+        items:
+          $ref: '#/definitions/v1.bookingResponse'
+        type: array
+    type: object
+  v1.bookingsListEnvelope:
+    properties:
+      bookings:
+        items:
+          $ref: '#/definitions/v1.bookingResponse'
+        type: array
+      pagination:
+        $ref: '#/definitions/v1.paginationResp'
+    type: object
+  v1.createBookingRequest:
+    properties:
+      createConferenceLink:
+        type: boolean
+      slotId:
+        type: string
+    type: object
+  v1.createRoomRequest:
+    properties:
+      capacity:
+        type: integer
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  v1.createScheduleRequest:
+    properties:
+      daysOfWeek:
+        items:
+          type: integer
+        type: array
+      endTime:
+        type: string
+      roomId:
+        type: string
+      startTime:
+        type: string
+    type: object
+  v1.dummyLoginRequest:
+    properties:
+      role:
+        type: string
+    type: object
+  v1.paginationResp:
+    properties:
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        type: integer
+    type: object
+  v1.roomEnvelope:
+    properties:
+      room:
+        $ref: '#/definitions/v1.roomResponse'
+    type: object
+  v1.roomResponse:
+    properties:
+      capacity:
+        type: integer
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  v1.roomsEnvelope:
+    properties:
+      rooms:
+        items:
+          $ref: '#/definitions/v1.roomResponse'
+        type: array
+    type: object
+  v1.scheduleEnvelope:
+    properties:
+      schedule:
+        $ref: '#/definitions/v1.scheduleResponse'
+    type: object
+  v1.scheduleResponse:
+    properties:
+      createdAt:
+        type: string
+      daysOfWeek:
+        items:
+          type: integer
+        type: array
+      endTime:
+        type: string
+      id:
+        type: string
+      roomId:
+        type: string
+      startTime:
+        type: string
+    type: object
+  v1.slotResponse:
+    properties:
+      end:
+        type: string
+      id:
+        type: string
+      roomId:
+        type: string
+      start:
+        type: string
+    type: object
+  v1.slotsEnvelope:
+    properties:
+      slots:
+        items:
+          $ref: '#/definitions/v1.slotResponse'
+        type: array
+    type: object
+  v1.tokenResponse:
+    properties:
+      token:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Сервис бронирования переговорок
+  title: Room Booking Service
+  version: "1.0"
+paths:
+  /_info:
+    get:
+      description: Проверка доступности сервиса
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Healthcheck
+      tags:
+      - Info
+  /bookings/create:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт бронь на указанный слот. Доступно только пользователю user
+      parameters:
+      - description: Данные бронирования
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/v1.createBookingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.bookingEnvelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Создать бронь на слот
+      tags:
+      - Bookings
+  /bookings/list:
+    get:
+      description: Возвращает все брони с пагинацией. Доступно только admin
+      parameters:
+      - description: Номер страницы
+        in: query
+        name: page
+        type: integer
+      - description: Размер страницы
+        in: query
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.bookingsListEnvelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Список всех броней
+      tags:
+      - Bookings
+  /bookings/my:
+    get:
+      description: Возвращает будущие брони текущего пользователя
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.bookingsEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Список будущих броней текущего пользователя
+      tags:
+      - Bookings
+  /dummyLogin:
+    post:
+      consumes:
+      - application/json
+      description: Выдаёт тестовый JWT для роли admin или user
+      parameters:
+      - description: Роль пользователя
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/v1.dummyLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.tokenResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      summary: Получить тестовый JWT по роли
+      tags:
+      - Auth
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Возвращает JWT при успешной аутентификации
+      parameters:
+      - description: Данные авторизации
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/v1.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.tokenResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      summary: Авторизация по email и паролю
+      tags:
+      - Auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт нового пользователя по email, паролю и роли
+      parameters:
+      - description: Данные регистрации
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/v1.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.RegisterResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      summary: Регистрация пользователя
+      tags:
+      - Auth
+  /rooms/{roomId}/schedule/create:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт расписание переговорки и стартовое окно слотов
+      parameters:
+      - description: ID переговорки
+        in: path
+        name: roomId
+        required: true
+        type: string
+      - description: Данные расписания
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/v1.createScheduleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.scheduleEnvelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Создать расписание переговорки
+      tags:
+      - Schedules
+  /rooms/{roomId}/slots/list:
+    get:
+      description: Возвращает доступные для бронирования слоты на указанную дату
+      parameters:
+      - description: ID переговорки
+        in: path
+        name: roomId
+        required: true
+        type: string
+      - description: Дата в формате YYYY-MM-DD
+        in: query
+        name: date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.slotsEnvelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Список свободных слотов по переговорке и дате
+      tags:
+      - Slots
+  /rooms/create:
+    post:
+      consumes:
+      - application/json
+      description: Создание переговорки доступно только роли admin
+      parameters:
+      - description: Данные переговорки
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/v1.createRoomRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.roomEnvelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Создать переговорку
+      tags:
+      - Rooms
+  /rooms/list:
+    get:
+      description: Возвращает список всех переговорок
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.roomsEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.apiErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Список переговорок
+      tags:
+      - Rooms
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    description: 'Введите токен в формате: Bearer <token>'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

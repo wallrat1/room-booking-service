@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
 type Handlers struct {
@@ -21,7 +22,7 @@ type Middlewares struct {
 
 func NewRouter(handlers Handlers, middlewares Middlewares) http.Handler {
 	r := chi.NewRouter()
-
+	r.Get("/swagger/*", httpSwagger.Handler(httpSwagger.URL("http://localhost:8080/swagger/doc.json")))
 	r.Get("/_info", handlers.Info.GetInfo)
 	r.Post("/dummyLogin", handlers.Auth.DummyLogin)
 	r.Post("/login", handlers.Auth.Login)

@@ -41,6 +41,23 @@ func NewScheduleHandler(scheduleService service.ScheduleService) *ScheduleHandle
 	}
 }
 
+// CreateSchedule godoc
+// @Summary Создать расписание переговорки
+// @Description Создаёт расписание переговорки и стартовое окно слотов
+// @Tags Schedules
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param roomId path string true "ID переговорки"
+// @Param request body createScheduleRequest true "Данные расписания"
+// @Success 201 {object} scheduleEnvelope
+// @Failure 400 {object} apiErrorEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 403 {object} apiErrorEnvelope
+// @Failure 404 {object} apiErrorEnvelope
+// @Failure 409 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /rooms/{roomId}/schedule/create [post]
 func (h *ScheduleHandler) CreateSchedule(w http.ResponseWriter, r *http.Request) {
 	claims, ok := getAuthClaims(r.Context())
 	if !ok {

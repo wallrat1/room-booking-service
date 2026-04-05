@@ -14,6 +14,13 @@ func NewInfoHandler() *InfoHandler {
 	return &InfoHandler{}
 }
 
+// GetInfo godoc
+// @Summary Healthcheck
+// @Description Проверка доступности сервиса
+// @Tags Info
+// @Produce json
+// @Success 200 {object} map[string]string
+// @Router /_info [get]
 func (h *InfoHandler) GetInfo(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, infoResponse{
 		Status: "ok",

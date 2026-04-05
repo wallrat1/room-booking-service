@@ -55,6 +55,22 @@ func NewBookingHandler(bookingService service.BookingService) *BookingHandler {
 	}
 }
 
+// CreateBooking godoc
+// @Summary Создать бронь на слот
+// @Description Создаёт бронь на указанный слот. Доступно только пользователю user
+// @Tags Bookings
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body createBookingRequest true "Данные бронирования"
+// @Success 201 {object} bookingEnvelope
+// @Failure 400 {object} apiErrorEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 403 {object} apiErrorEnvelope
+// @Failure 404 {object} apiErrorEnvelope
+// @Failure 409 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /bookings/create [post]
 func (h *BookingHandler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 	claims, ok := getAuthClaims(r.Context())
 	if !ok {
@@ -88,6 +104,17 @@ func (h *BookingHandler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// ListMyBookings godoc
+// @Summary Список будущих броней текущего пользователя
+// @Description Возвращает будущие брони текущего пользователя
+// @Tags Bookings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} bookingsEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 403 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /bookings/my [get]
 func (h *BookingHandler) ListMyBookings(w http.ResponseWriter, r *http.Request) {
 	claims, ok := getAuthClaims(r.Context())
 	if !ok {
@@ -115,6 +142,17 @@ func (h *BookingHandler) ListMyBookings(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
+// ListMyBookings godoc
+// @Summary Список будущих броней текущего пользователя
+// @Description Возвращает будущие брони текущего пользователя
+// @Tags Bookings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} bookingsEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 403 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /bookings/my [get]
 func (h *BookingHandler) CancelBooking(w http.ResponseWriter, r *http.Request) {
 	claims, ok := getAuthClaims(r.Context())
 	if !ok {
@@ -144,6 +182,20 @@ func (h *BookingHandler) CancelBooking(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// ListBookings godoc
+// @Summary Список всех броней
+// @Description Возвращает все брони с пагинацией. Доступно только admin
+// @Tags Bookings
+// @Produce json
+// @Security BearerAuth
+// @Param page query int false "Номер страницы"
+// @Param pageSize query int false "Размер страницы"
+// @Success 200 {object} bookingsListEnvelope
+// @Failure 400 {object} apiErrorEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 403 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /bookings/list [get]
 func (h *BookingHandler) ListBookings(w http.ResponseWriter, r *http.Request) {
 	claims, ok := getAuthClaims(r.Context())
 	if !ok {

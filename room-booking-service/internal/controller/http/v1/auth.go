@@ -41,6 +41,17 @@ func NewAuthHandler(authService service.AuthService) *AuthHandler {
 	}
 }
 
+// DummyLogin godoc
+// @Summary Получить тестовый JWT по роли
+// @Description Выдаёт тестовый JWT для роли admin или user
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body dummyLoginRequest true "Роль пользователя"
+// @Success 200 {object} tokenResponse
+// @Failure 400 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /dummyLogin [post]
 func (h *AuthHandler) DummyLogin(w http.ResponseWriter, r *http.Request) {
 	var req dummyLoginRequest
 
@@ -62,6 +73,18 @@ func (h *AuthHandler) DummyLogin(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Login godoc
+// @Summary Авторизация по email и паролю
+// @Description Возвращает JWT при успешной аутентификации
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body LoginRequest true "Данные авторизации"
+// @Success 200 {object} tokenResponse
+// @Failure 400 {object} apiErrorEnvelope
+// @Failure 401 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /login [post]
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest
 	decoder := json.NewDecoder(r.Body)
@@ -83,6 +106,17 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 }
 
+// Register godoc
+// @Summary Регистрация пользователя
+// @Description Создаёт нового пользователя по email, паролю и роли
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body RegisterRequest true "Данные регистрации"
+// @Success 201 {object} RegisterResponse
+// @Failure 400 {object} apiErrorEnvelope
+// @Failure 500 {object} apiErrorEnvelope
+// @Router /register [post]
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	var req RegisterRequest
 	decoder := json.NewDecoder(r.Body)
