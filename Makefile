@@ -12,5 +12,6 @@ build:
 run:
 	go run ./cmd/app
 
-fmt:
-	go fmt ./...
+mocks:
+	mkdir -p room-booking-service/internal/mocks
+	mockgen -source=room-booking-service/internal/repo/repo.go -destination=room-booking-service/internal/mocks/mock_repo.go -package=mocks

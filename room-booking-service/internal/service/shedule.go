@@ -82,13 +82,15 @@ func (s *scheduleService) CreateSchedule(ctx context.Context, input CreateSchedu
 	today := time.Now().UTC()
 	from := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, time.UTC)
 	to := from.AddDate(0, 0, 13)
-
 	slots, err := buildSlotsForRange(input.RoomID, schedule, from, to)
 	if err != nil {
 		return entity.Schedule{}, err
 	}
 
 	if err := s.slotRepo.BulkCreate(ctx, slots); err != nil {
+		return entity.Schedule{}, err
+	}
+	if err = s.roomRepo.UpdateLastDate(ctx, input.RoomID, to); err != nil {
 		return entity.Schedule{}, err
 	}
 

@@ -11,6 +11,7 @@ create table if not exists rooms (
     name text not null,
     description text,
     capacity integer,
+    last_date_generated timestamptz not null,
     created_at timestamptz not null default now()
 );
 

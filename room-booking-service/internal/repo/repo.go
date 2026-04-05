@@ -18,6 +18,7 @@ type RoomRepo interface {
 	List(ctx context.Context) ([]entity.Room, error)
 	GetByID(ctx context.Context, id string) (entity.Room, error)
 	ExistsByID(ctx context.Context, id string) (bool, error)
+	UpdateLastDate(ctx context.Context, id string, lastDate time.Time) error
 }
 
 type ScheduleRepo interface {

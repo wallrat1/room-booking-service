@@ -42,14 +42,24 @@ func (s *slotService) ListAvailableSlots(ctx context.Context, roomID string, dat
 		}
 		return nil, err
 	}
-
-	slots, err := buildSlotsForRange(roomID, schedule, date, date)
+	room, err := s.roomRepo.GetByID(ctx, roomID)
 	if err != nil {
 		return nil, err
 	}
+	if date.After(room.LastDateGenerated) {
+		date := date.AddDate(0, 0, 13)
+		start := room.LastDateGenerated.AddDate(0, 0, 1)
+		slots, err := buildSlotsForRange(roomID, schedule, start, date)
+		if err != nil {
+			return nil, err
+		}
 
-	if err := s.slotRepo.BulkCreate(ctx, slots); err != nil {
-		return nil, err
+		if err := s.slotRepo.BulkCreate(ctx, slots); err != nil {
+			return nil, err
+		}
+		if err := s.roomRepo.UpdateLastDate(ctx, roomID, date); err != nil {
+			return nil, err
+		}
 	}
 
 	return s.slotRepo.ListAvailableByRoomAndDate(ctx, roomID, date)

@@ -19,6 +19,12 @@ type LoginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
+type RegisterResponse struct {
+	Id        string `json:"id"`
+	Email     string `json:"email"`
+	Role      string `json:"role"`
+	CreatedAt string `json:"createdAt"`
+}
 type RegisterRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
@@ -84,7 +90,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, http.StatusBadRequest, "INVALID_REQUEST", "invalid request")
 		return
 	}
-	token, err := h.authService.Register(r.Context(), service.RegisterInput{
+	user, err := h.authService.Register(r.Context(), service.RegisterInput{
 		Email:   req.Email,
 		Passwod: req.Password,
 		Role:    req.Role,
@@ -93,8 +99,11 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		writeServiceError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, tokenResponse{
-		Token: token,
+	writeJSON(w, http.StatusCreated, RegisterResponse{
+		Id:        user.ID,
+		Email:     user.Email,
+		Role:      string(user.Role),
+		CreatedAt: user.CreatedAt.Format("2006-01-02T15:04:05.000Z"),
 	})
 
 }

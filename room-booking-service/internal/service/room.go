@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -31,10 +32,11 @@ func (s *roomService) CreateRoom(ctx context.Context, input CreateRoomInput) (en
 	}
 
 	room := entity.Room{
-		ID:          uuid.NewString(),
-		Name:        name,
-		Description: input.Description,
-		Capacity:    input.Capacity,
+		ID:                uuid.NewString(),
+		Name:              name,
+		Description:       input.Description,
+		Capacity:          input.Capacity,
+		LastDateGenerated: time.Now().UTC(),
 	}
 
 	return s.roomRepo.Create(ctx, room)

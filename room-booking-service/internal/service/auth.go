@@ -46,6 +46,7 @@ func (s *authService) Login(ctx context.Context, input LoginInput) (string, erro
 		if errors.Is(err, repo.ErrNotFound) {
 			return "", ErrInvalidCredentials
 		}
+		return "", err
 	}
 	if usr.Hpassword != s.hasher.Hash(input.Passwod) {
 		return "", ErrInvalidCredentials
@@ -53,18 +54,18 @@ func (s *authService) Login(ctx context.Context, input LoginInput) (string, erro
 	return s.tokenManager.Sign(usr.ID, string(usr.Role))
 }
 
-func (s *authService) Register(ctx context.Context, input RegisterInput) (string, error) {
+func (s *authService) Register(ctx context.Context, input RegisterInput) (entity.User, error) {
 	_, err := s.userRepo.GetByEmail(ctx, input.Email)
 	if err == nil {
-		return "", ErrEmailExists
+		return entity.User{}, ErrEmailExists
 	}
 	if !errors.Is(err, repo.ErrNotFound) {
-		return "", err
+		return entity.User{}, err
 	}
 	_, ok := dummyUsers[input.Role]
 
 	if !ok {
-		return "", ErrInvalidRequest
+		return entity.User{}, ErrInvalidRequest
 	}
 	newUser := entity.User{
 		ID:        uuid.NewString(),
@@ -74,7 +75,7 @@ func (s *authService) Register(ctx context.Context, input RegisterInput) (string
 	}
 	createdUser, err := s.userRepo.Create(ctx, newUser)
 	if err != nil {
-		return "", err
+		return entity.User{}, err
 	}
-	return s.tokenManager.Sign(createdUser.ID, string(createdUser.Role))
+	return createdUser, nil
 }

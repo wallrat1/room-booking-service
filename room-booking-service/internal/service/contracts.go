@@ -10,7 +10,7 @@ import (
 type AuthService interface {
 	DummyLogin(ctx context.Context, role string) (string, error)
 	Login(ctx context.Context, input LoginInput) (string, error)
-	Register(ctx context.Context, input RegisterInput) (string, error)
+	Register(ctx context.Context, input RegisterInput) (entity.User, error)
 }
 
 type CreateRoomInput struct {

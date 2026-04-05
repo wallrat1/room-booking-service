@@ -3,6 +3,7 @@ package pgdb
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -21,12 +22,12 @@ func NewRoomRepo(pool *pgxpool.Pool) *RoomRepo {
 
 func (r *RoomRepo) Create(ctx context.Context, room entity.Room) (entity.Room, error) {
 	const query = `
-		insert into rooms (id, name, description, capacity)
-		values ($1, $2, $3, $4)
+		insert into rooms (id, name, description, capacity, last_date_generated)
+		values ($1, $2, $3, $4, $5)
 		returning created_at
 	`
 
-	err := r.pool.QueryRow(ctx, query, room.ID, room.Name, room.Description, room.Capacity).Scan(&room.CreatedAt)
+	err := r.pool.QueryRow(ctx, query, room.ID, room.Name, room.Description, room.Capacity, room.LastDateGenerated).Scan(&room.CreatedAt)
 	if err != nil {
 		return entity.Room{}, fmt.Errorf("create room: %w", err)
 	}
@@ -36,7 +37,7 @@ func (r *RoomRepo) Create(ctx context.Context, room entity.Room) (entity.Room, e
 
 func (r *RoomRepo) List(ctx context.Context) ([]entity.Room, error) {
 	const query = `
-		select id, name, description, capacity, created_at
+		select id, name, description, capacity, last_date_generated, created_at
 		from rooms
 		order by created_at desc, id desc
 	`
@@ -50,7 +51,7 @@ func (r *RoomRepo) List(ctx context.Context) ([]entity.Room, error) {
 	rooms := make([]entity.Room, 0)
 	for rows.Next() {
 		var room entity.Room
-		if err := rows.Scan(&room.ID, &room.Name, &room.Description, &room.Capacity, &room.CreatedAt); err != nil {
+		if err := rows.Scan(&room.ID, &room.Name, &room.Description, &room.Capacity, &room.LastDateGenerated, &room.CreatedAt); err != nil {
 			return nil, fmt.Errorf("scan room: %w", err)
 		}
 		rooms = append(rooms, room)
@@ -65,7 +66,7 @@ func (r *RoomRepo) List(ctx context.Context) ([]entity.Room, error) {
 
 func (r *RoomRepo) GetByID(ctx context.Context, id string) (entity.Room, error) {
 	const query = `
-		select id, name, description, capacity, created_at
+		select id, name, description, capacity, last_date_generated, created_at
 		from rooms
 		where id = $1
 	`
@@ -76,6 +77,7 @@ func (r *RoomRepo) GetByID(ctx context.Context, id string) (entity.Room, error) 
 		&room.Name,
 		&room.Description,
 		&room.Capacity,
+		&room.LastDateGenerated,
 		&room.CreatedAt,
 	)
 	if err != nil {
@@ -94,4 +96,15 @@ func (r *RoomRepo) ExistsByID(ctx context.Context, id string) (bool, error) {
 	}
 
 	return exists, nil
+}
+
+func (r *RoomRepo) UpdateLastDate(ctx context.Context, id string, lastDate time.Time) error {
+	const query = `
+		update rooms
+		set last_date_generated = $2
+		where id=$1 and $2>last_date_generated
+	`
+	_, err := r.pool.Exec(ctx, query, id, lastDate)
+	return err
+
 }

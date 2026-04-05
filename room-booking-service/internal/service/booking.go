@@ -79,7 +79,7 @@ func (s *bookingService) CreateBooking(ctx context.Context, input CreateBookingI
 			for i := 0; i < 3; i++ {
 				link, err := s.mtClient.CreateMeeting()
 				if err == nil {
-					s.bookingRepo.UpdateLink(ctx, booking.ID, link)
+					s.bookingRepo.UpdateLink(context.Background(), booking.ID, link)
 					break
 				}
 				time.Sleep(time.Second * time.Duration(1<<i))
