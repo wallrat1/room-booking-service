@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 
 	"room-booking-service/internal/entity"
 	"room-booking-service/internal/service"
@@ -84,6 +85,11 @@ func (h *BookingHandler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 	decoder.DisallowUnknownFields()
 
 	if err := decoder.Decode(&req); err != nil {
+		writeServiceError(w, service.ErrInvalidRequest)
+		return
+	}
+
+	if _, err := uuid.Parse(req.SlotID); err != nil {
 		writeServiceError(w, service.ErrInvalidRequest)
 		return
 	}
@@ -166,6 +172,11 @@ func (h *BookingHandler) CancelBooking(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if _, err := uuid.Parse(bookingID); err != nil {
+		writeServiceError(w, service.ErrInvalidRequest)
+		return
+	}
+
 	booking, err := h.bookingService.CancelBooking(
 		r.Context(),
 		bookingID,
@@ -208,7 +219,7 @@ func (h *BookingHandler) ListBookings(w http.ResponseWriter, r *http.Request) {
 
 	if raw := r.URL.Query().Get("page"); raw != "" {
 		value, err := strconv.Atoi(raw)
-		if err != nil {
+		if err != nil || value < 1 {
 			writeServiceError(w, service.ErrInvalidRequest)
 			return
 		}
@@ -217,7 +228,7 @@ func (h *BookingHandler) ListBookings(w http.ResponseWriter, r *http.Request) {
 
 	if raw := r.URL.Query().Get("pageSize"); raw != "" {
 		value, err := strconv.Atoi(raw)
-		if err != nil {
+		if err != nil || value < 1 || value > 100 {
 			writeServiceError(w, service.ErrInvalidRequest)
 			return
 		}

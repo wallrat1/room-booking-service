@@ -2,11 +2,11 @@ package pgdb
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"room-booking-service/internal/entity"
 	"room-booking-service/internal/repo"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -28,7 +28,7 @@ func (r *UserRepo) GetByEmail(ctx context.Context, email string) (entity.User, e
 		`
 	err := r.pool.QueryRow(ctx, query, email).Scan(&resp.ID, &resp.Email, &resp.Hpassword, &resp.Role, &resp.CreatedAt)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return entity.User{}, repo.ErrNotFound
 		}
 		return entity.User{}, err
@@ -58,7 +58,7 @@ func (r *UserRepo) GetByID(ctx context.Context, id string) (entity.User, error) 
 		`
 	err := r.pool.QueryRow(ctx, query, id).Scan(&resp.ID, &resp.Email, &resp.Hpassword, &resp.Role, &resp.CreatedAt)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return entity.User{}, repo.ErrNotFound
 		}
 		return entity.User{}, err

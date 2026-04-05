@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 
 	"room-booking-service/internal/entity"
 	"room-booking-service/internal/service"
@@ -71,6 +72,11 @@ func (h *ScheduleHandler) CreateSchedule(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	if _, err := uuid.Parse(roomID); err != nil {
+		writeServiceError(w, service.ErrInvalidRequest)
+		return
+	}
+
 	var req createScheduleRequest
 
 	decoder := json.NewDecoder(r.Body)
@@ -81,9 +87,15 @@ func (h *ScheduleHandler) CreateSchedule(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	if req.RoomID != nil && *req.RoomID != roomID {
-		writeServiceError(w, service.ErrInvalidRequest)
-		return
+	if req.RoomID != nil {
+		if _, err := uuid.Parse(*req.RoomID); err != nil {
+			writeServiceError(w, service.ErrInvalidRequest)
+			return
+		}
+		if *req.RoomID != roomID {
+			writeServiceError(w, service.ErrInvalidRequest)
+			return
+		}
 	}
 
 	schedule, err := h.scheduleService.CreateSchedule(r.Context(), service.CreateScheduleInput{

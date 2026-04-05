@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 
 	"room-booking-service/internal/entity"
 	"room-booking-service/internal/service"
@@ -54,6 +55,11 @@ func (h *SlotHandler) ListAvailableSlots(w http.ResponseWriter, r *http.Request)
 
 	roomID := chi.URLParam(r, "roomId")
 	if roomID == "" {
+		writeServiceError(w, service.ErrInvalidRequest)
+		return
+	}
+
+	if _, err := uuid.Parse(roomID); err != nil {
 		writeServiceError(w, service.ErrInvalidRequest)
 		return
 	}

@@ -2,6 +2,8 @@ package v1
 
 import (
 	"encoding/json"
+	"strings"
+	"time"
 
 	"net/http"
 
@@ -19,11 +21,16 @@ type LoginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
+
+type registerUserResponse struct {
+	ID        string  `json:"id"`
+	Email     string  `json:"email"`
+	Role      string  `json:"role"`
+	CreatedAt *string `json:"createdAt,omitempty"`
+}
+
 type RegisterResponse struct {
-	Id        string `json:"id"`
-	Email     string `json:"email"`
-	Role      string `json:"role"`
-	CreatedAt string `json:"createdAt"`
+	User registerUserResponse `json:"user"`
 }
 type RegisterRequest struct {
 	Email    string `json:"email"`
@@ -92,6 +99,12 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, http.StatusBadRequest, "INVALID_REQUEST", "invalid request")
 		return
 	}
+
+	if strings.TrimSpace(req.Email) == "" || strings.TrimSpace(req.Password) == "" {
+		writeServiceError(w, service.ErrInvalidRequest)
+		return
+	}
+
 	token, err := h.authService.Login(r.Context(), service.LoginInput{
 		Email:   req.Email,
 		Passwod: req.Password,
@@ -124,6 +137,12 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, http.StatusBadRequest, "INVALID_REQUEST", "invalid request")
 		return
 	}
+
+	if strings.TrimSpace(req.Email) == "" || strings.TrimSpace(req.Password) == "" || strings.TrimSpace(req.Role) == "" {
+		writeServiceError(w, service.ErrInvalidRequest)
+		return
+	}
+
 	user, err := h.authService.Register(r.Context(), service.RegisterInput{
 		Email:   req.Email,
 		Passwod: req.Password,
@@ -133,11 +152,20 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		writeServiceError(w, err)
 		return
 	}
+
+	var createdAt *string
+	if user.CreatedAt != nil {
+		value := user.CreatedAt.UTC().Format(time.RFC3339)
+		createdAt = &value
+	}
+
 	writeJSON(w, http.StatusCreated, RegisterResponse{
-		Id:        user.ID,
-		Email:     user.Email,
-		Role:      string(user.Role),
-		CreatedAt: user.CreatedAt.Format("2006-01-02T15:04:05.000Z"),
+		User: registerUserResponse{
+			ID:        user.ID,
+			Email:     user.Email,
+			Role:      string(user.Role),
+			CreatedAt: createdAt,
+		},
 	})
 
 }
