@@ -1,0 +1,77 @@
+run:
+  tests: true
+
+linters:
+  disable-all: true
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - gosimple
+    - revive
+    - gocritic
+    - bodyclose
+    - misspell
+    - unconvert
+    - prealloc
+    - nakedret
+    - nolintlint
+    - gosec
+
+linters-settings:
+  revive:
+    rules:
+      - name: var-naming
+      - name: exported
+        disabled: true
+      - name: package-comments
+        disabled: true
+      - name: comment-spacings
+      - name: empty-block
+      - name: superfluous-else
+      - name: unreachable-code
+      - name: redefines-builtin-id
+
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+
+  govet:
+    enable-all: false
+
+  gocritic:
+    disabled-checks:
+      - hugeParam
+
+  gosec:
+    excludes:
+      - G404
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - gosec
+        - errcheck
+
+    - path: docs/
+      linters:
+        - revive
+        - staticcheck
+        - unused
+
+    - path: internal/mocks/
+      linters:
+        - revive
+        - gocritic
+        - errcheck
+        - unused
+        - staticcheck
+
+    - text: "weak cryptographic primitive"
+      linters:
+        - gosec

@@ -51,7 +51,7 @@ func writeServiceError(w http.ResponseWriter, err error) {
 	case errors.Is(err, service.ErrScheduleExists):
 		writeAPIError(w, http.StatusConflict, "SCHEDULE_EXISTS", "schedule for this room already exists and cannot be changed")
 	case errors.Is(err, service.ErrEmailExists):
-		writeAPIError(w, http.StatusConflict, "CONFLCIT", "this email already exist")
+		writeAPIError(w, http.StatusConflict, "CONFLICT", "this email already exist")
 	case errors.Is(err, service.ErrInvalidCredentials):
 		writeAPIError(w, http.StatusUnauthorized, "Unauthorized", err.Error())
 	default:

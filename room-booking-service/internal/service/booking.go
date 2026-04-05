@@ -52,7 +52,7 @@ func (s *bookingService) CreateBooking(ctx context.Context, input CreateBookingI
 		return entity.Booking{}, ErrInvalidRequest
 	}
 	link := "none"
-	if input.CreateConferenceLink == true {
+	if input.CreateConferenceLink {
 		link, err = s.mtClient.CreateMeeting()
 		if err != nil {
 			link = "pending"
